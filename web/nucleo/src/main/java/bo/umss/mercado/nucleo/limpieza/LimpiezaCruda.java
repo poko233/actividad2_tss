@@ -102,6 +102,13 @@ public class LimpiezaCruda {
         Set<String> vistos = new HashSet<>();
         for (Map<String, String> fila : crudo) {
             List<String> c = filaALista(fila);
+            // Descartar filas completamente vacías o con muy pocos campos (fantasmas)
+            int camposNoVacios = 0;
+            for (String valor : c) {
+                if (valor != null && !valor.trim().isEmpty()) camposNoVacios++;
+            }
+            if (camposNoVacios < 5) continue;
+
             Map<String, String> m = new LinkedHashMap<>();
             String id = idTitulado(c, salida.size() + 1);
             if (!vistos.add(id)) {
@@ -171,6 +178,13 @@ public class LimpiezaCruda {
         Set<String> vistos = new HashSet<>();
         for (Map<String, String> fila : crudo) {
             List<String> c = filaALista(fila);
+            // Descartar filas completamente vacías o con muy pocos campos (fantasmas)
+            int camposNoVacios = 0;
+            for (String valor : c) {
+                if (valor != null && !valor.trim().isEmpty()) camposNoVacios++;
+            }
+            if (camposNoVacios < 5) continue;
+
             Map<String, String> m = new LinkedHashMap<>();
             String id = idEmpleador(c);
             if (!vistos.add(id)) {
@@ -268,7 +282,12 @@ public class LimpiezaCruda {
     }
 
     private static String textoLibre(String v) {
-        return v == null ? "" : v.trim();
+        if (v == null) return "";
+        String s = v.trim();
+        // Limpiar caracteres de reemplazo por encoding corrupto (ï¿½ en lugar de á/é/í/ó/ú/ñ)
+        s = s.replace("ï¿½", "");
+        s = s.replace("\ufffd", ""); // carácter de reemplazo Unicode
+        return s;
     }
 
     private static String multi(String v) {

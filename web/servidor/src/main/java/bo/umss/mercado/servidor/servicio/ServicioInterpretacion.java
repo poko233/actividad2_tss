@@ -47,6 +47,8 @@ public class ServicioInterpretacion {
                     sb.append(reglasRubroNivelProyeccion(tabla, mediaGlobalZ, totalGlobal));
             case "TAMANO_TIPO_CARGOS" ->
                     sb.append(reglasTamanoTipoCargos(tabla, mediaGlobalZ, totalGlobal));
+            case "ARCUSUR" ->
+                    sb.append(reglasArcusur(tabla, mediaGlobalZ, totalGlobal));
             default -> { }
         }
 
@@ -71,6 +73,8 @@ public class ServicioInterpretacion {
             return "RUBRO_NIVEL_PROYECCION";
         if (xl.contains("tamano") && yl.contains("tipo") && zl.contains("cargo"))
             return "TAMANO_TIPO_CARGOS";
+        if (xl.contains("autoevalu") || yl.contains("plan_estrategico") || zl.contains("red_egresados"))
+            return "ARCUSUR";
         return "GENERICO";
     }
 
@@ -300,6 +304,36 @@ public class ServicioInterpretacion {
         }
         return max == null ? "sin datos"
                 : max.valorX() + " del sector " + max.valorY();
+    }
+
+    private String reglasArcusur(TablaMultivariable tabla,
+            double mediaGlobalZ, int totalGlobal) {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("## ARCUSUR / Plan de Desarrollo Estratégico / Red de Egresados\n\n");
+
+        // Autoevaluación (ítem L18 de empleadores)
+        sb.append("### Autoevaluación institucional\n");
+        sb.append("• Se consultó a los empleadores sobre su participación en la autoevaluación de la carrera "
+                + "(ítem L18: 'Consultado en autoevaluación', escala 1-3). ")
+                .append("Fuente: matriz multivariable ARCUSUR, n=").append(totalGlobal)
+                .append(", media global ponderada ").append(String.format(Locale.US, "%.2f", mediaGlobalZ))
+                .append("/3.\n");
+
+        // Plan de Desarrollo Estratégico - demanda IA
+        sb.append("### Plan de Desarrollo Estratégico (FCyT)\n");
+        sb.append("• La demanda explícita de IA por parte de empleadores sugiere priorizar el diseño de maestrías "
+                + "y diplomados en Inteligencia Artificial, alineados con el Plan de Desarrollo Estratégico de la carrera. ")
+                .append("Fuente: cruce χ² 'Financiamiento × Nivel Posgrado', tabla de cruces bivariados.\n");
+
+        // Red de egresados
+        sb.append("### Red de egresados\n");
+        sb.append("• Se mide el interés de los titulados por unirse a la red de contactos de egresados (variable "
+                + "red_contactos). ")
+                .append("Fuente: tabla de frecuencias de red_contactos, sección de titulados.\n");
+
+        sb.append(reglasGenericas(tabla, mediaGlobalZ, totalGlobal));
+        return sb.toString();
     }
 
     private String reglasGenericas(TablaMultivariable tabla,

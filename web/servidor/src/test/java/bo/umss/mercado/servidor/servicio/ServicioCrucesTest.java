@@ -109,7 +109,7 @@ class ServicioCrucesTest {
     }
 
     @Test
-    @DisplayName("Unitaria: crucesTitulados y matrizResumen generan 15 cruces con corrección de Holm")
+    @DisplayName("Unitaria: crucesTitulados y matrizResumen generan 18 cruces con corrección de Holm")
     void crucesTitulados_genera15CrucesYMatriz() {
         // Datos mock de prueba
         List<Map<String, String>> datos = new ArrayList<>();
@@ -118,16 +118,21 @@ class ServicioCrucesTest {
             f.put("genero", i % 2 == 0 ? "MASCULINO" : "FEMENINO");
             f.put("situacion_laboral_actual", i % 3 == 0 ? "TRABAJA" : "NO_TRABAJA");
             f.put("edad_rango", "23-26");
+            f.put("financiamiento_formacion", i % 2 == 0 ? "RECURSOS_PROPIOS" : "BECA_TOTAL");
+            f.put("nivel_posgrado", i % 2 == 0 ? "MAESTRIA" : "DIPLOMADO");
+            f.put("interes_posgrado", i % 2 == 0 ? "SI" : "NO");
+            f.put("financiamiento_negocio", i % 2 == 0 ? "PROPIO" : "INVERSORES");
+            f.put("origen_emprendimiento", i % 2 == 0 ? "IDEA_PROPIA" : "STARTUP");
             datos.add(f);
         }
         when(analisis.mapasTitulados()).thenReturn(datos);
         when(analisis.valorDerivado(any(), any())).thenReturn(null);
 
         List<FichaCruce> cruces = servicio.crucesTitulados();
-        assertEquals(15, cruces.size(), "Deben generarse los 15 cruces canónicos de titulados");
+        assertEquals(18, cruces.size(), "Deben generarse los 18 cruces de titulados (15 canónicos + 3 de financiamiento)");
 
         List<ServicioCruces.FilaMatrizBivariada> matriz = servicio.matrizResumenTitulados();
-        assertEquals(15, matriz.size(), "La matriz resumen debe tener 15 filas con Holm aplicado");
+        assertEquals(18, matriz.size(), "La matriz resumen debe tener 18 filas con Holm aplicado");
         for (ServicioCruces.FilaMatrizBivariada fila : matriz) {
             assertNotNull(fila.etiqueta());
             // pHolm no debe ser inferior a pOriginal si ambos son válidos

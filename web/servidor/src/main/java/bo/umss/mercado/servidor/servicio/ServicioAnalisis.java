@@ -92,6 +92,12 @@ public class ServicioAnalisis {
         return Frecuencias.contar(columnaDe(mapasTitulados(), columna));
     }
 
+    public Map<String, Integer> frecuenciasDe(String columna, String coleccion) {
+        List<Map<String, String>> mapas = "empleadores".equalsIgnoreCase(coleccion)
+                ? mapasEmpleadores() : mapasTitulados();
+        return Frecuencias.contar(columnaDe(mapas, columna));
+    }
+
     public double proporcionDonde(List<Map<String, String>> mapas, String columna,
             java.util.function.Predicate<String> cond) {
         int fav = 0, resp = 0;
@@ -106,6 +112,51 @@ public class ServicioAnalisis {
                 fav++;
         }
         return resp == 0 ? Double.NaN : (double) fav / resp;
+    }
+
+    // ================================================================
+    // Conteo de totales y válidos (evidencia I4.10, I5.1)
+    // ================================================================
+    public record ProporcionConN(double proporcion, int nValidos, int nTotal) {}
+
+    public int nTotales() {
+        return (int) titulados.count() + (int) empleadores.count();
+    }
+
+    public int nValidosTitulados() {
+        return (int) titulados.count();
+    }
+
+    public int nValidosEmpleadores() {
+        return (int) empleadores.count();
+    }
+
+    public int nValidos(String columna, String coleccion) {
+        List<Map<String, String>> mapas = "empleadores".equalsIgnoreCase(coleccion)
+                ? mapasEmpleadores() : mapasTitulados();
+        int n = 0;
+        for (Map<String, String> f : mapas) {
+            String v = f.get(columna);
+            if (v != null && !v.isEmpty())
+                n++;
+        }
+        return n;
+    }
+
+    public ProporcionConN proporcionDondeConN(List<Map<String, String>> mapas, String columna,
+            java.util.function.Predicate<String> cond) {
+        int fav = 0, resp = 0;
+        for (Map<String, String> f : mapas) {
+            String v = f.get(columna);
+            if (v == null)
+                v = "";
+            if (v.isEmpty())
+                continue;
+            resp++;
+            if (cond.test(v))
+                fav++;
+        }
+        return new ProporcionConN(resp == 0 ? Double.NaN : (double) fav / resp, resp, mapas.size());
     }
 
     public double tasaInsercion() {

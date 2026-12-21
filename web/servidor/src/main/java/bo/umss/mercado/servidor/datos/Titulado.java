@@ -1,9 +1,11 @@
 package bo.umss.mercado.servidor.datos;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -14,6 +16,7 @@ public class Titulado {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
     private String idTitulado = "";
     private String edad = "";
     private String genero = "";
@@ -64,6 +67,9 @@ public class Titulado {
     private String emailContacto = "";
     private String telefonoContacto = "";
     private String linkedinContacto = "";
+    private LocalDateTime fechaEncuesta;
+    private String anioEgreso = "";
+    private String consentimiento = "";
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -167,6 +173,12 @@ public class Titulado {
     public void setTelefonoContacto(String v) { this.telefonoContacto = v; }
     public String getLinkedinContacto() { return linkedinContacto; }
     public void setLinkedinContacto(String v) { this.linkedinContacto = v; }
+    public LocalDateTime getFechaEncuesta() { return fechaEncuesta; }
+    public void setFechaEncuesta(LocalDateTime v) { this.fechaEncuesta = v; }
+    public String getAnioEgreso() { return anioEgreso; }
+    public void setAnioEgreso(String v) { this.anioEgreso = v; }
+    public String getConsentimiento() { return consentimiento; }
+    public void setConsentimiento(String v) { this.consentimiento = v; }
 
     public Map<String, String> comoMapa() {
         Map<String, String> fila = new LinkedHashMap<>();
@@ -220,6 +232,9 @@ public class Titulado {
         fila.put("email_contacto", nz(emailContacto));
         fila.put("telefono_contacto", nz(telefonoContacto));
         fila.put("linkedin_contacto", nz(linkedinContacto));
+        fila.put("fecha_encuesta", nz(fechaEncuesta == null ? "" : fechaEncuesta.toString()));
+        fila.put("anio_egreso", nz(anioEgreso));
+        fila.put("consentimiento", nz(consentimiento));
         return fila;
     }
 
@@ -278,6 +293,17 @@ public class Titulado {
                 case "email_contacto" -> titulado.setEmailContacto(valor);
                 case "telefono_contacto" -> titulado.setTelefonoContacto(valor);
                 case "linkedin_contacto" -> titulado.setLinkedinContacto(valor);
+                case "fecha_encuesta" -> {
+                    if (valor != null && !valor.isEmpty()) {
+                        try {
+                            titulado.setFechaEncuesta(LocalDateTime.parse(valor));
+                        } catch (Exception ignored) {
+                            // fecha no parseable: se deja nula
+                        }
+                    }
+                }
+                case "anio_egreso" -> titulado.setAnioEgreso(valor);
+                case "consentimiento" -> titulado.setConsentimiento(valor);
                 default -> { /* columna extra: se ignora sin romper nada */ }
             }
         }

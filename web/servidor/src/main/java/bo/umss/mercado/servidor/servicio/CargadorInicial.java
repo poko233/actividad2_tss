@@ -46,20 +46,45 @@ public class CargadorInicial {
 
     private void limpiarRegistrosFantasma() {
         List<Titulado> ts = repoTitulados.findAll();
-        if (!ts.isEmpty() && ts.stream().allMatch(t -> esVacio(t.getIdTitulado()))) {
-            repoTitulados.deleteAll();
-            log.warn("Limpieza: se eliminaron {} titulados fantasma (id vacio, carga vieja fallida)", ts.size());
-        } else if (!ts.isEmpty() && ts.stream().anyMatch(t -> esVacio(t.getIdTitulado()))) {
-            log.warn("Hay titulados con id vacio mezclados con reales ({}). No se borran. Limpia manualmente si es necesario.", ts.size());
+        if (!ts.isEmpty()) {
+            List<Titulado> fantasmas = ts.stream()
+                    .filter(t -> esCamposCriticosVaciosTitulado(t))
+                    .toList();
+            if (!fantasmas.isEmpty() && fantasmas.size() == ts.size()) {
+                repoTitulados.deleteAll();
+                log.warn("Limpieza: se eliminaron {} titulados fantasma (todos con campos críticos vacíos)", fantasmas.size());
+            } else if (!fantasmas.isEmpty()) {
+                log.warn("Hay {} titulados con campos críticos vacíos mezclados con reales ({}). "
+                        + "No se borran automáticamente. Revise manualmente si es necesario.",
+                        fantasmas.size(), ts.size());
+            }
         }
 
         List<Empleador> es = repoEmpleadores.findAll();
-        if (!es.isEmpty() && es.stream().allMatch(e -> esVacio(e.getIdEmpleador()))) {
-            repoEmpleadores.deleteAll();
-            log.warn("Limpieza: se eliminaron {} empleadores fantasma (id vacio, carga vieja fallida)", es.size());
-        } else if (!es.isEmpty() && es.stream().anyMatch(e -> esVacio(e.getIdEmpleador()))) {
-            log.warn("Hay empleadores con id vacio mezclados con reales ({}). No se borran.", es.size());
+        if (!es.isEmpty()) {
+            List<Empleador> fantasmasEmp = es.stream()
+                    .filter(e -> esCamposCriticosVaciosEmpleador(e))
+                    .toList();
+            if (!fantasmasEmp.isEmpty() && fantasmasEmp.size() == es.size()) {
+                repoEmpleadores.deleteAll();
+                log.warn("Limpieza: se eliminaron {} empleadores fantasma (todos con campos críticos vacíos)", fantasmasEmp.size());
+            } else if (!fantasmasEmp.isEmpty()) {
+                log.warn("Hay {} empleadores con campos críticos vacíos mezclados con reales ({}). "
+                        + "No se borran automáticamente.", fantasmasEmp.size(), es.size());
+            }
         }
+    }
+
+    private boolean esCamposCriticosVaciosTitulado(Titulado t) {
+        return esVacio(t.getEdad())
+                && esVacio(t.getGenero())
+                && esVacio(t.getSituacionLaboralActual());
+    }
+
+    private boolean esCamposCriticosVaciosEmpleador(Empleador e) {
+        return esVacio(e.getNombreEmpresa())
+                && esVacio(e.getTipoOrganizacion())
+                && esVacio(e.getSectorRubro());
     }
 
     private boolean esVacio(String s) {
@@ -73,7 +98,7 @@ public class CargadorInicial {
                     .filter(t -> t.getPertinenciaTrabajo() != null
                             && !t.getPertinenciaTrabajo().isEmpty())
                     .count();
-            if (conPertinencia < ts.size() * 0.1) {
+            if (conPertinencia < ts.size() * 0.05) {
                 repoTitulados.deleteAll();
                 log.warn("Datos stale detectados ({} con pertinencia de {}). "
                         + "Borrados para forzar recarga.", conPertinencia, ts.size());
@@ -85,7 +110,7 @@ public class CargadorInicial {
                     .filter(e -> e.getTamanoAgrupado() != null
                             && !e.getTamanoAgrupado().isEmpty())
                     .count();
-            if (conDerivadas < es.size() * 0.1) {
+            if (conDerivadas < es.size() * 0.05) {
                 repoEmpleadores.deleteAll();
                 log.warn("Empleadores stale detectados. Borrados para forzar recarga.");
             }

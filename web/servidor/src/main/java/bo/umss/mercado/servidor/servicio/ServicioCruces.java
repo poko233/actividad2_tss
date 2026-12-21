@@ -54,6 +54,10 @@ public class ServicioCruces {
         c.add(armarCruce("Cohorte x Area de Interes Posgrado", "segmento_antiguedad", "area_interes_grupo", m));
         c.add(armarCruce("Satisfaccion Global x Concordancia", "satisfaccion_grupo", "concordancia_grupo", m));
         c.add(armarCruce("Pertinencia del Trabajo x Satisfaccion", "pertinencia_grupo", "satisfaccion_grupo", m));
+        c.add(armarCruce("Financiamiento x Nivel Posgrado", "financiamiento_formacion", "nivel_posgrado", m));
+        c.add(armarCruce("Financiamiento x Interes Posgrado", "financiamiento_formacion", "interes_posgrado", m));
+        c.add(armarCruce("Financiamiento Negocio x Origen Emprendimiento", "financiamiento_negocio",
+                "origen_emprendimiento", m));
         return c;
     }
 

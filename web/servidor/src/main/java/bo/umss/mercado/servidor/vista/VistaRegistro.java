@@ -6,9 +6,12 @@ import bo.umss.mercado.servidor.datos.RepositorioTitulados;
 import bo.umss.mercado.servidor.datos.Titulado;
 import bo.umss.mercado.servidor.servicio.ServicioRegistro;
 import com.vaadin.flow.component.AbstractField;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.accordion.AccordionPanel;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -31,6 +34,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -311,7 +315,19 @@ public class VistaRegistro extends VerticalLayout {
                 com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode.BETWEEN);
         footer.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
 
-        VerticalLayout layout = new VerticalLayout(acc, footer);
+        Anchor linkPrivacidad = new Anchor("PRIVACIDAD.md", "Política de privacidad");
+        linkPrivacidad.getStyle().set("font-size", "12px").set("color", "#666").set("text-decoration", "underline");
+        Div notaPriv = new Div(linkPrivacidad);
+        notaPriv.getStyle().set("font-size", "12px").set("color", "#666")
+                .set("margin-left", "16px").set("align-self", "center");
+
+        HorizontalLayout footerConPriv = new HorizontalLayout(contadorTit, acciones, notaPriv);
+        footerConPriv.setWidthFull();
+        footerConPriv.setJustifyContentMode(
+                com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode.BETWEEN);
+        footerConPriv.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
+
+        VerticalLayout layout = new VerticalLayout(acc, footerConPriv);
         layout.setPadding(false);
         layout.setSpacing(true);
         return layout;
@@ -323,7 +339,9 @@ public class VistaRegistro extends VerticalLayout {
 
         TextField id = campo("ID del titulado (opcional)", "T-WEB-A1B2C3D4", cTit, "id_titulado");
         IntegerField edad = intCampo("Edad", 18, 90, cTit, "edad");
+        edad.setRequiredIndicatorVisible(true);
         ComboBox<String> genero = combo("Género", GENERO, cTit, "genero");
+        genero.setRequiredIndicatorVisible(true);
 
         f.add(id, edad, genero);
         return f;
@@ -340,13 +358,18 @@ public class VistaRegistro extends VerticalLayout {
         TextField nombreProg = campo("Nombre del programa", "Ej. Diplomado en Ciencia de Datos", cTit,
                 "nombre_programa");
         ComboBox<String> interes = combo("¿Interés en realizar un posgrado?", SI_NO, cTit, "interes_posgrado");
+        interes.setRequiredIndicatorVisible(true);
         ComboBox<String> area = combo("Área de interés del posgrado", AREA_INTERES, cTit, "area_interes_posgrado");
         ComboBox<String> instFut = combo("Institución futura preferida", INSTITUCION, cTit,
                 "institucion_futura_posgrado");
+        ComboBox<String> anioEgreso = combo("Año de egreso / cohorte",
+                new String[] { "2020", "2021", "2022", "2023", "2024", "2025", "2026", "OTRO" },
+                cTit, "anio_egreso");
+        anioEgreso.setRequiredIndicatorVisible(true);
         RadioButtonGroup<String> opinion = radioLikert4("Opinión sobre el posgrado de la FCyT", cTit,
                 "opinion_posgrado_fcyt");
 
-        f.add(realizo, nivel, inst, fin, nombreProg, interes, area, instFut, opinion);
+        f.add(realizo, nivel, inst, fin, nombreProg, interes, area, instFut, anioEgreso, opinion);
         return f;
     }
 
@@ -354,12 +377,16 @@ public class VistaRegistro extends VerticalLayout {
         FormLayout f = formBase();
 
         IntegerField aniosVida = intCampo("Años de vida profesional", 0, 60, cTit, "anios_vida_profesional");
+        aniosVida.setRequiredIndicatorVisible(true);
         NumberField aniosDesemp = numCampo("Años desempleado (acepta decimales)", 0.0, 60.0, cTit, "anios_desempleado");
+        aniosDesemp.setRequiredIndicatorVisible(true);
         ComboBox<String> situacion = combo("Situación laboral actual", SITUACION, cTit, "situacion_laboral_actual");
+        situacion.setRequiredIndicatorVisible(true);
         ComboBox<String> primerEmp = combo("¿Su trabajo actual es su primer empleo?", SI_NO, cTit,
                 "primer_empleo_actual");
         ComboBox<String> tiempoPrimer = combo("Tiempo al primer empleo", TIEMPO_PRIMER, cTit, "tiempo_primer_empleo");
         IntegerField numEmp = intCampo("N° empleos desde la titulación", 0, 30, cTit, "num_empleos_desde_titulacion");
+        numEmp.setRequiredIndicatorVisible(true);
 
         f.add(aniosVida, aniosDesemp, situacion, primerEmp, tiempoPrimer, numEmp);
         return f;
@@ -436,11 +463,20 @@ public class VistaRegistro extends VerticalLayout {
         FormLayout f = formBase();
 
         ComboBox<String> red = combo("¿Le interesa unirse a la red de contactos?", SI_NO, cTit, "red_contactos");
+        red.setRequiredIndicatorVisible(true);
         EmailField email = emailCampo("Email de contacto (opcional)", cTit, "email_contacto");
         TextField tel = campo("Teléfono / WhatsApp (opcional)", "", cTit, "telefono_contacto");
         TextField li = campo("LinkedIn (opcional)", "https://linkedin.com/in/…", cTit, "linkedin_contacto");
 
-        f.add(red, email, tel, li);
+        // Consentimiento informado (bloqueante)
+        com.vaadin.flow.component.checkbox.Checkbox consentimiento =
+                new com.vaadin.flow.component.checkbox.Checkbox(
+                        "Acepto el tratamiento de mis datos personales según la política de privacidad (ver PRIVACIDAD.md). "
+                                + "Sin consentimiento no se puede registrar.");
+        consentimiento.setRequiredIndicatorVisible(true);
+        cTit.put("consentimiento", consentimiento);
+
+        f.add(red, email, tel, li, consentimiento);
         return f;
     }
 
@@ -494,7 +530,7 @@ public class VistaRegistro extends VerticalLayout {
             Titulado guardado = servicio.guardarTitulado(datos);
             Notification.show("Titulado guardado: " + guardado.getIdTitulado(),
                     3500, Notification.Position.TOP_CENTER);
-            cTit.values().forEach(AbstractField::clear);
+            preguntarRegistrarOtro(cTit, "titulado", guardado.getIdTitulado());
             actualizarContadorTit();
         } catch (Exception ex) {
             Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.TOP_CENTER);
@@ -552,7 +588,19 @@ public class VistaRegistro extends VerticalLayout {
                 com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode.BETWEEN);
         footer.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
 
-        VerticalLayout layout = new VerticalLayout(acc, footer);
+        Anchor linkPrivacidadEmp = new Anchor("PRIVACIDAD.md", "Política de privacidad");
+        linkPrivacidadEmp.getStyle().set("font-size", "12px").set("color", "#666").set("text-decoration", "underline");
+        Div notaPrivEmp = new Div(linkPrivacidadEmp);
+        notaPrivEmp.getStyle().set("font-size", "12px").set("color", "#666")
+                .set("margin-left", "16px").set("align-self", "center");
+
+        HorizontalLayout footerConPrivEmp = new HorizontalLayout(contadorEmp, acciones, notaPrivEmp);
+        footerConPrivEmp.setWidthFull();
+        footerConPrivEmp.setJustifyContentMode(
+                com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode.BETWEEN);
+        footerConPrivEmp.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
+
+        VerticalLayout layout = new VerticalLayout(acc, footerConPrivEmp);
         layout.setPadding(false);
         layout.setSpacing(true);
         return layout;
@@ -563,15 +611,34 @@ public class VistaRegistro extends VerticalLayout {
         TextField id = campo("ID del empleador (opcional)", "E-WEB-A1B2C3D4", cEmp, "id_empleador");
         EmailField correo = emailCampo("Correo de contacto", cEmp, "correo");
         TextField nombre = campo("Nombre de la empresa / institución (obligatorio)", "", cEmp, "nombre_empresa");
-        f.add(id, correo, nombre);
+        nombre.setRequiredIndicatorVisible(true);
+        TextField nit = campo("NIT (obligatorio si es privado)", "", cEmp, "nit");
+        TextField ubicacion = campo("Ubicación (ciudad)", "", cEmp, "ubicacion");
+        TextField dominio = campo("Dominio institucional (ej. umss.edu.bo)", "", cEmp, "dominio_institucional");
+        ComboBox<String> areaResp = combo("Área responsable", AREA_ORG, cEmp, "area_responsable");
+        areaResp.setRequiredIndicatorVisible(true);
+        TextField cargoRef = campo("Cargo del referente", "", cEmp, "cargo_referente");
+        cargoRef.setRequiredIndicatorVisible(true);
+        TextField fechaEnc = campo("Fecha de encuesta", LocalDate.now().toString(), cEmp, "fecha_encuesta");
+        // Consentimiento informado (bloqueante)
+        com.vaadin.flow.component.checkbox.Checkbox consentimientoEmp =
+                new com.vaadin.flow.component.checkbox.Checkbox(
+                        "Acepto el tratamiento de mis datos personales según la política de privacidad (ver PRIVACIDAD.md). "
+                                + "Sin consentimiento no se puede registrar.");
+        consentimientoEmp.setRequiredIndicatorVisible(true);
+        cEmp.put("consentimiento", consentimientoEmp);
+        f.add(id, correo, nombre, nit, ubicacion, dominio, areaResp, cargoRef, fechaEnc, consentimientoEmp);
         return f;
     }
 
     private FormLayout formCaractEmpleador() {
         FormLayout f = formBase();
         ComboBox<String> tipo = combo("Tipo de organización", TIPO_ORG, cEmp, "tipo_organizacion");
+        tipo.setRequiredIndicatorVisible(true);
         ComboBox<String> tam = combo("Tamaño de la organización", TAMANO, cEmp, "tamano_organizacion");
+        tam.setRequiredIndicatorVisible(true);
         ComboBox<String> sector = combo("Sector / rubro principal", SECTOR_EMP, cEmp, "sector_rubro");
+        sector.setRequiredIndicatorVisible(true);
         f.add(tipo, tam, sector);
         return f;
     }
@@ -639,7 +706,7 @@ public class VistaRegistro extends VerticalLayout {
             Empleador guardado = servicio.guardarEmpleador(datos);
             Notification.show("Empleador guardado: " + guardado.getNombreEmpresa(),
                     3500, Notification.Position.TOP_CENTER);
-            cEmp.values().forEach(AbstractField::clear);
+            preguntarRegistrarOtro(cEmp, "empleador", guardado.getNombreEmpresa());
             actualizarContadorEmp();
         } catch (Exception ex) {
             Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.TOP_CENTER);
@@ -648,6 +715,34 @@ public class VistaRegistro extends VerticalLayout {
 
     private void actualizarContadorEmp() {
         contadorEmp.setText("Registrados en la base: " + repoEmpleadores.count() + " empleadores");
+    }
+
+    private void preguntarRegistrarOtro(Map<String, AbstractField<?, ?>> campos,
+            String tipo, String idGuardado) {
+        Dialog d = new Dialog();
+        d.setHeaderTitle("Registro guardado");
+        Div msg = new Div();
+        msg.setText("Se guardó el " + tipo + " con ID " + idGuardado
+                + ". ¿Desea registrar otro " + tipo + "?");
+        msg.getStyle().set("font-size", "14px").set("font-weight", "500");
+        Button si = new Button("Sí, registrar otro", e -> {
+            limpiarCampos(campos);
+            d.close();
+        });
+        si.getStyle().set("background", AZUL2).set("color", "white").set("border", "none");
+        Button no = new Button("No, volver al panel", e -> {
+            d.close();
+            UI.getCurrent().navigate(""); // vuelve al panel principal
+        });
+        no.getStyle().set("background", GRIS).set("color", "white").set("border", "none");
+        HorizontalLayout btns = new HorizontalLayout(si, no);
+        btns.setSpacing(true);
+        d.add(msg, btns);
+        d.open();
+    }
+
+    private void limpiarCampos(Map<String, AbstractField<?, ?>> campos) {
+        campos.values().forEach(AbstractField::clear);
     }
 
     // ================================================================

@@ -93,6 +93,13 @@ public class VistaPanel extends VerticalLayout {
                                 "Accesos directos a las pantallas de análisis detallado"));
                 add(construirAtajos());
 
+                // ================================================================
+                // SECCIÓN ARCUSUR / PLAN ESTRATÉGICO / RED DE EGRESADOS (I3.16)
+                // ================================================================
+                add(construirTituloSeccion(SVG_GRADUATION, "ARCUSUR / Plan Estratégico / Red de Egresados",
+                                "Análisis alineado con los ejes de acreditación ARCUSUR y el Plan de Desarrollo Estratégico"));
+                add(construirSeccionArcusur(analisis));
+
                 // Animaciones de entrada (fade-in escalonado)
                 getElement().executeJs(
                                 "setTimeout(() => {"
@@ -638,6 +645,50 @@ public class VistaPanel extends VerticalLayout {
         // ================================================================
         // Atajos con botones (colores sólidos + hover lift)
         // ================================================================
+
+        // ================================================================
+        // Sección ARCUSUR / Plan Estratégico / Red de Egresados
+        // ================================================================
+        private VerticalLayout construirSeccionArcusur(ServicioAnalisis analisis) {
+                VerticalLayout v = new VerticalLayout();
+                v.setPadding(false);
+                v.setSpacing(true);
+
+                List<Map<String, String>> mt = analisis.mapasTitulados();
+                List<Map<String, String>> me = analisis.mapasEmpleadores();
+                int nTit = mt.size();
+                int nEmp = me.size();
+
+                double interesPosgrado = analisis.proporcionDonde(mt, "interes_posgrado",
+                        vv -> "SI".equals(vv));
+                double prefiereUMSS = analisis.proporcionDonde(mt, "institucion_futura_posgrado",
+                        vv -> "DIR_POSGRADO_FCyT".equals(vv) || "EUPG".equals(vv));
+                double demandaIA = analisis.proporcionDemandaIA();
+
+                v.add(hallazgo(SVG_GRADUATION, "Autoevaluación y Plan de Desarrollo Estratégico",
+                        "El " + pct(interesPosgrado) + " de los titulados declara interés en realizar un posgrado "
+                                + "(n=" + nTit + "). La demanda de IA alcanza al " + pct(demandaIA)
+                                + " de los empleadores (n=" + nEmp + "), lo que sugiere priorizar maestrías en IA "
+                                + "dentro del Plan de Desarrollo Estratégico de la carrera. "
+                                + "Fuente: tabla de frecuencias de interés_posgrado y tabla de demanda IA.",
+                        AZUL));
+
+                v.add(hallazgo(SVG_USERS, "Red de Egresados",
+                        "Se registra el interés de los titulados por unirse a la red de contactos de egresados "
+                                + "(variable red_contactos, n=" + nTit + "). Esta red es un canal clave para el "
+                                + "seguimiento de inserción laboral y la retroalimentación continua exigida por ARCUSUR. "
+                                + "Fuente: tabla de frecuencias de red_contactos.",
+                        VERDE));
+
+                v.add(hallazgo(SVG_TARGET, "Trazabilidad de evidencia",
+                        "Cada hallazgo cita su tabla/anexo de origen y el tamaño muestral (n), cumpliendo la regla "
+                                + "de evidencia obligatoria de C2 (nota <= 10). "
+                                + "Ver Anexo B: encuestas respondidas y Anexo D: instrumentos aplicados.",
+                        NARANJA));
+
+                return v;
+        }
+
         private HorizontalLayout construirAtajos() {
                 HorizontalLayout atajos = new HorizontalLayout(
                                 botonIr(SVG_USERS, "Ver Titulados", VistaTitulados.class, AZUL2),

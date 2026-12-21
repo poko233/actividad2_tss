@@ -1,6 +1,7 @@
 package bo.umss.mercado.servidor.vista;
 
 import bo.umss.mercado.nucleo.limpieza.LimpiezaDatos;
+import bo.umss.mercado.nucleo.likert.EscalaLikert;
 import bo.umss.mercado.servidor.datos.Empleador;
 import bo.umss.mercado.servidor.datos.RepositorioEmpleadores;
 import bo.umss.mercado.servidor.servicio.FichaCruce;
@@ -199,7 +200,8 @@ public class VistaEmpleadores extends VerticalLayout {
                                 .set("overflow", "hidden");
 
                 Div titulo = new Div();
-                titulo.setText("Empleadores encuestados (M = " + repositorio.count() + ")");
+                titulo.setText("Empleadores encuestados (M = " + repositorio.count()
+                        + " válidos de " + analisis.nTotales() + " totales)");
                 titulo.getStyle()
                                 .set("font-size", "26px")
                                 .set("font-weight", "700")
@@ -622,6 +624,16 @@ public class VistaEmpleadores extends VerticalLayout {
                                                 + "'No sabe' y vacío se excluyen.");
                 nota.getStyle().set("font-style", "italic").set("font-size", "12px").set("color", "#666");
                 v.add(nota);
+
+                Div guiaLikert = new Div(EscalaLikert.GUIA_LIKERT.replace("\n", "<br>"));
+                guiaLikert.getStyle()
+                        .set("background", "#f8f9fa").set("border", "1px solid #dee2e6")
+                        .set("border-radius", "6px").set("padding", "10px 14px")
+                        .set("font-size", "12px").set("color", "#495057")
+                        .set("white-space", "pre-line");
+                guiaLikert.getElement().executeJs("this.innerHTML = $0",
+                        "<strong>Escala Likert estandarizada:</strong><br>" + EscalaLikert.GUIA_LIKERT.replace("\n", "<br>"));
+                v.add(guiaLikert);
 
                 ServicioAnalisis.ResumenItem item4 = analisis.fichaItem4();
 

@@ -41,6 +41,11 @@ public class ServicioRegistro {
         if (esVacio(datos.get("id_titulado"))) {
             datos.put("id_titulado", generarId("T-WEB"));
         }
+        String id = datos.get("id_titulado");
+        if (repoTitulados.findByIdTitulado(id).isPresent()) {
+            throw new IllegalArgumentException("ID duplicado: " + id + " ya existe en la base de datos");
+        }
+        validarCamposCriticosTitulado(datos);
         LimpiezaDatos.limpiarFila(datos);
         Titulado titulado = Titulado.desdeMapa(datos);
         if (titulado.getIdTitulado().isEmpty()) {
@@ -58,6 +63,11 @@ public class ServicioRegistro {
         if (esVacio(datos.get("id_empleador"))) {
             datos.put("id_empleador", generarId("E-WEB"));
         }
+        String id = datos.get("id_empleador");
+        if (repoEmpleadores.findByIdEmpleador(id).isPresent()) {
+            throw new IllegalArgumentException("ID duplicado: " + id + " ya existe en la base de datos");
+        }
+        validarCamposCriticosEmpleador(datos);
         LimpiezaDatos.limpiarFila(datos);
 
         // Derivadas calculadas en base al contenido (mismas reglas que LimpiezaCruda)
@@ -83,6 +93,36 @@ public class ServicioRegistro {
     // ---------------------------------------------------------------
     private static boolean esVacio(String v) {
         return v == null || v.trim().isEmpty();
+    }
+
+    private static void validarCamposCriticosTitulado(Map<String, String> datos) {
+        List<String> faltantes = new ArrayList<>();
+        if (esVacio(datos.get("edad"))) faltantes.add("edad");
+        if (esVacio(datos.get("genero"))) faltantes.add("genero");
+        if (esVacio(datos.get("situacion_laboral_actual"))) faltantes.add("situacion laboral actual");
+        if (!"SI".equalsIgnoreCase(datos.get("consentimiento"))) faltantes.add("consentimiento de datos");
+        if (esVacio(datos.get("interes_posgrado"))) faltantes.add("interes en posgrado");
+        if (!faltantes.isEmpty()) {
+            throw new IllegalArgumentException("Faltan campos críticos del titulado: "
+                    + String.join(", ", faltantes));
+        }
+    }
+
+    private static void validarCamposCriticosEmpleador(Map<String, String> datos) {
+        List<String> faltantes = new ArrayList<>();
+        if (esVacio(datos.get("nombre_empresa"))) faltantes.add("nombre de la empresa");
+        if (esVacio(datos.get("tipo_organizacion"))) faltantes.add("tipo de organización");
+        if (esVacio(datos.get("tamano_organizacion"))) faltantes.add("tamaño de la organización");
+        if (esVacio(datos.get("sector_rubro"))) faltantes.add("sector / rubro");
+        if (!"SI".equalsIgnoreCase(datos.get("consentimiento"))) faltantes.add("consentimiento de datos");
+        String tipo = datos.get("tipo_organizacion");
+        if ("PRIVADO".equalsIgnoreCase(tipo) && esVacio(datos.get("nit"))) {
+            faltantes.add("NIT (requerido para organizaciones privadas)");
+        }
+        if (!faltantes.isEmpty()) {
+            throw new IllegalArgumentException("Faltan campos críticos del empleador: "
+                    + String.join(", ", faltantes));
+        }
     }
 
     private static String generarId(String prefijo) {

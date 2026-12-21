@@ -2,6 +2,7 @@ package bo.umss.mercado.servidor.vista;
 
 import bo.umss.mercado.nucleo.guia.GuiasLectura;
 import bo.umss.mercado.nucleo.limpieza.LimpiezaDatos;
+import bo.umss.mercado.nucleo.likert.EscalaLikert;
 import bo.umss.mercado.nucleo.stats.IntervalosConfianza;
 import bo.umss.mercado.nucleo.stats.ResumenNumerico;
 import bo.umss.mercado.servidor.datos.RepositorioTitulados;
@@ -216,7 +217,8 @@ public class VistaTitulados extends VerticalLayout {
                                 .set("overflow", "hidden");
 
                 Div titulo = new Div();
-                titulo.setText("Titulados encuestados (N = " + repositorio.count() + ")");
+                titulo.setText("Titulados encuestados (N = " + repositorio.count()
+                        + " válidos de " + analisis.nTotales() + " totales)");
                 titulo.getStyle()
                                 .set("font-size", "26px")
                                 .set("font-weight", "700")
@@ -402,7 +404,15 @@ public class VistaTitulados extends VerticalLayout {
                                 new H4("Tabla: Áreas de interés para posgrado"),
                                 Componentes.tablaFrecuencias(areas, "Área"),
                                 graficoBarras("barsAreas", areas, COLOR_VERDE, "Áreas de interés de posgrado",
-                                                "Gráfico: Áreas de interés")));
+                                                "Gráfico: Áreas de interés"),
+
+                                new H4("Tabla: Institución futura preferida (posgrado)"),
+                                Componentes.tablaFrecuencias(
+                                        analisis.frecuenciasDe("institucion_futura_posgrado"), "Institución"),
+                                graficoBarras("barsInstFutura",
+                                        analisis.frecuenciasDe("institucion_futura_posgrado"),
+                                        COLOR_MORADO, "Institución futura preferida para posgrado",
+                                        "Gráfico: Institución futura posgrado")));
 
                 // 4. Percepción y Remuneración
                 Map<String, Integer> rem = analisis.frecuenciasDe("remuneracion_rango");
@@ -436,6 +446,17 @@ public class VistaTitulados extends VerticalLayout {
                                 Componentes.tablaFrecuencias(conc, "Nivel"),
                                 graficoBarras("barsConcordancia", conc, COLOR_NARANJA,
                                                 "Concordancia formación-requerimientos", "Gráfico: Concordancia")));
+
+                Div guiaLikertTit = new Div();
+                guiaLikertTit.getElement().executeJs("this.innerHTML = $0",
+                        "<strong>Escala Likert estandarizada (titulados, 4 pts):</strong><br>"
+                                + EscalaLikert.GUIA_LIKERT.replace("\n", "<br>"));
+                guiaLikertTit.getStyle()
+                        .set("background", "#f8f9fa").set("border", "1px solid #dee2e6")
+                        .set("border-radius", "6px").set("padding", "10px 14px")
+                        .set("font-size", "12px").set("color", "#495057")
+                        .set("margin-top", "12px");
+                v.add(guiaLikertTit);
 
                 v.add(new Paragraph(GuiasLectura.COMO_LEER_INTERVALOS));
                 return v;

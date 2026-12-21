@@ -1,9 +1,11 @@
 package bo.umss.mercado.servidor.datos;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -14,6 +16,7 @@ public class Empleador {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
     private String idEmpleador = "";
     private String correo = "";
     private String nombreEmpresa = "";
@@ -28,6 +31,15 @@ public class Empleador {
     private String areasConocimientoEmergentes = "";
     private String herramientasTecnologicas = "";
     private String habilidadesCompetenciasRequeridas = "";
+
+    // Campos de trazabilidad ARCUSUR (I2.4, I1.4, I1.7)
+    private String nit = "";
+    private String ubicacion = "";
+    private String dominioInstitucional = "";
+    private String areaResponsable = "";
+    private String cargoReferente = "";
+    private LocalDateTime fechaEncuesta;
+    private String consentimiento = "";
 
     // 18 items Likert
     private String likertConfianzaFormadora = "";
@@ -88,6 +100,21 @@ public class Empleador {
     public void setHerramientasTecnologicas(String v) { this.herramientasTecnologicas = v; }
     public String getHabilidadesCompetenciasRequeridas() { return habilidadesCompetenciasRequeridas; }
     public void setHabilidadesCompetenciasRequeridas(String v) { this.habilidadesCompetenciasRequeridas = v; }
+
+    public String getNit() { return nit; }
+    public void setNit(String v) { this.nit = v; }
+    public String getUbicacion() { return ubicacion; }
+    public void setUbicacion(String v) { this.ubicacion = v; }
+    public String getDominioInstitucional() { return dominioInstitucional; }
+    public void setDominioInstitucional(String v) { this.dominioInstitucional = v; }
+    public String getAreaResponsable() { return areaResponsable; }
+    public void setAreaResponsable(String v) { this.areaResponsable = v; }
+    public String getCargoReferente() { return cargoReferente; }
+    public void setCargoReferente(String v) { this.cargoReferente = v; }
+    public LocalDateTime getFechaEncuesta() { return fechaEncuesta; }
+    public void setFechaEncuesta(LocalDateTime v) { this.fechaEncuesta = v; }
+    public String getConsentimiento() { return consentimiento; }
+    public void setConsentimiento(String v) { this.consentimiento = v; }
 
     public String getLikertConfianzaFormadora() { return likertConfianzaFormadora; }
     public void setLikertConfianzaFormadora(String v) { this.likertConfianzaFormadora = v; }
@@ -179,6 +206,13 @@ public class Empleador {
         f.put("tendencias_categorias", nz(tendenciasCategorias));
         f.put("hard_skills_categorias", nz(hardSkillsCategorias));
         f.put("soft_skills_categorias", nz(softSkillsCategorias));
+        f.put("nit", nz(nit));
+        f.put("ubicacion", nz(ubicacion));
+        f.put("dominio_institucional", nz(dominioInstitucional));
+        f.put("area_responsable", nz(areaResponsable));
+        f.put("cargo_referente", nz(cargoReferente));
+        f.put("fecha_encuesta", nz(fechaEncuesta == null ? "" : fechaEncuesta.toString()));
+        f.put("consentimiento", nz(consentimiento));
         return f;
     }
 
@@ -225,6 +259,20 @@ public class Empleador {
                 case "tendencias_categorias" -> e.setTendenciasCategorias(v);
                 case "hard_skills_categorias" -> e.setHardSkillsCategorias(v);
                 case "soft_skills_categorias" -> e.setSoftSkillsCategorias(v);
+                case "nit" -> e.setNit(v);
+                case "ubicacion" -> e.setUbicacion(v);
+                case "dominio_institucional" -> e.setDominioInstitucional(v);
+                case "area_responsable" -> e.setAreaResponsable(v);
+                case "cargo_referente" -> e.setCargoReferente(v);
+                case "fecha_encuesta" -> {
+                    if (v != null && !v.isEmpty()) {
+                        try {
+                            e.setFechaEncuesta(LocalDateTime.parse(v));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+                case "consentimiento" -> e.setConsentimiento(v);
                 default -> { }
             }
         }
