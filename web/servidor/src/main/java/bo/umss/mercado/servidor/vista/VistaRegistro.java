@@ -315,9 +315,11 @@ public class VistaRegistro extends VerticalLayout {
                 com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode.BETWEEN);
         footer.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
 
-        Anchor linkPrivacidad = new Anchor("PRIVACIDAD.md", "Política de privacidad");
-        linkPrivacidad.getStyle().set("font-size", "12px").set("color", "#666").set("text-decoration", "underline");
-        Div notaPriv = new Div(linkPrivacidad);
+        Button btnPrivacidad = new Button("Política de privacidad", e -> mostrarAvisoPrivacidad());
+        btnPrivacidad.getStyle().set("font-size", "12px").set("border", "none").set("background", "none")
+                .set("color", "#666").set("text-decoration", "underline").set("cursor", "pointer")
+                .set("padding", "0");
+        Div notaPriv = new Div(btnPrivacidad);
         notaPriv.getStyle().set("font-size", "12px").set("color", "#666")
                 .set("margin-left", "16px").set("align-self", "center");
 
@@ -588,9 +590,11 @@ public class VistaRegistro extends VerticalLayout {
                 com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode.BETWEEN);
         footer.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
 
-        Anchor linkPrivacidadEmp = new Anchor("PRIVACIDAD.md", "Política de privacidad");
-        linkPrivacidadEmp.getStyle().set("font-size", "12px").set("color", "#666").set("text-decoration", "underline");
-        Div notaPrivEmp = new Div(linkPrivacidadEmp);
+        Button btnPrivacidadEmp = new Button("Política de privacidad", e -> mostrarAvisoPrivacidad());
+        btnPrivacidadEmp.getStyle().set("font-size", "12px").set("border", "none").set("background", "none")
+                .set("color", "#666").set("text-decoration", "underline").set("cursor", "pointer")
+                .set("padding", "0");
+        Div notaPrivEmp = new Div(btnPrivacidadEmp);
         notaPrivEmp.getStyle().set("font-size", "12px").set("color", "#666")
                 .set("margin-left", "16px").set("align-self", "center");
 
@@ -715,6 +719,30 @@ public class VistaRegistro extends VerticalLayout {
 
     private void actualizarContadorEmp() {
         contadorEmp.setText("Registrados en la base: " + repoEmpleadores.count() + " empleadores");
+    }
+
+    private void mostrarAvisoPrivacidad() {
+        Dialog d = new Dialog();
+        d.setHeaderTitle("Aviso de privacidad y consentimiento informado");
+        d.setWidth("600px");
+        VerticalLayout cont = new VerticalLayout();
+        cont.setPadding(true);
+        cont.setSpacing(true);
+        Paragraph p1 = new Paragraph(
+                "Datos personales tratados: email, teléfono y LinkedIn (todos opcionales).");
+        Paragraph p2 = new Paragraph(
+                "Finalidad: análisis estadístico para la acreditación ARCUSUR y el Plan de Desarrollo Estratégico.");
+        Paragraph p3 = new Paragraph(
+                "Resguardo: base de datos SQLite local (mercado.db) sin conexión a redes externas.");
+        Paragraph p4 = new Paragraph(
+                "Derechos del titular: acceso, rectificación y supresión de sus datos.");
+        Paragraph p5 = new Paragraph(
+                "Consentimiento: al marcar la casilla en el formulario autoriza el tratamiento descrito.");
+        cont.add(p1, p2, p3, p4, p5);
+        Button cerrar = new Button("Cerrar", e -> d.close());
+        cont.add(cerrar);
+        d.add(cont);
+        d.open();
     }
 
     private void preguntarRegistrarOtro(Map<String, AbstractField<?, ?>> campos,
